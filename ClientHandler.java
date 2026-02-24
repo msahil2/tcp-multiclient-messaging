@@ -7,9 +7,18 @@ import java.io.IOException;
 public class ClientHandler implements Runnable {
 
     private Socket socket;
+    private int clientId;
+    private PrintWriter out;
 
-    public ClientHandler(Socket socket) {
+    public ClientHandler(Socket socket, int clientId) {
         this.socket = socket;
+        this.clientId = clientId;
+    }
+
+    public void sendMessage(String message) {
+        if (out != null) {
+            out.println(message);
+        }
     }
 
     @Override
@@ -18,17 +27,15 @@ public class ClientHandler implements Runnable {
             BufferedReader in = new BufferedReader(
                     new InputStreamReader(socket.getInputStream())
             );
-            PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
+            out = new PrintWriter(socket.getOutputStream(), true);
 
-            String message = in.readLine();
-            System.out.println("Received: " + message);
-
-            out.println("Message received by server");
-
-            socket.close();
+            String message;
+            while ((message = in.readLine()) != null) {
+                System.out.println("Client " + clientId + " says: " + message);
+            }
 
         } catch (IOException e) {
-            e.printStackTrace();
+            System.out.println("Client " + clientId + " disconnected");
         }
     }
 }
